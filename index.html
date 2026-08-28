@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebenkostenabrechnung - Tool</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 Nebenkostenabrechnung</h1>
+            <p>Verwalten und berechnen Sie Nebenkosten für Mietwohnungen</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Navigation -->
+            <nav class="navbar">
+                <button class="nav-btn active" data-tab="eingabe">Eingabe</button>
+                <button class="nav-btn" data-tab="uebersicht">Übersicht</button>
+                <button class="nav-btn" data-tab="abrechnung">Abrechnung</button>
+                <button class="nav-btn" data-tab="bericht">Bericht</button>
+            </nav>
+
+            <!-- Tab: Eingabe -->
+            <div id="eingabe" class="tab-content active">
+                <div class="section">
+                    <h2>Wohnungsdaten</h2>
+                    <form id="wohnungForm" class="form-grid">
+                        <div class="form-group">
+                            <label for="adresse">Adresse:</label>
+                            <input type="text" id="adresse" placeholder="Straße, PLZ Stadt" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="quadratmeter">Quadratmeter:</label>
+                            <input type="number" id="quadratmeter" placeholder="z.B. 75" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="personenzahl">Personenzahl:</label>
+                            <input type="number" id="personenzahl" placeholder="z.B. 2" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mietbeginn">Mietbeginn:</label>
+                            <input type="date" id="mietbeginn" required>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section">
+                    <h2>Nebenkosten eingeben</h2>
+                    <div id="nebenkostenContainer" class="nebenkostenContainer">
+                        <!-- Dynamisch gefüllt -->
+                    </div>
+                    <button class="btn-secondary" id="addNebenkostenBtn">+ Neue Nebenkosten</button>
+                </div>
+
+                <div class="section">
+                    <h2>Mietereinträge</h2>
+                    <div id="mieterContainer" class="mieterContainer">
+                        <!-- Dynamisch gefüllt -->
+                    </div>
+                    <button class="btn-secondary" id="addMieterBtn">+ Neuer Mieter</button>
+                </div>
+
+                <button class="btn-primary" id="saveBtn">Speichern</button>
+            </div>
+
+            <!-- Tab: Übersicht -->
+            <div id="uebersicht" class="tab-content">
+                <div class="section">
+                    <h2>Aktuelle Daten</h2>
+                    <div class="info-grid" id="overviewInfo">
+                        <!-- Dynamisch gefüllt -->
+                    </div>
+                </div>
+                <div class="section">
+                    <h2>Nebenkosten</h2>
+                    <table class="table" id="nebenkostenTable">
+                        <thead>
+                            <tr>
+                                <th>Kostenart</th>
+                                <th>Betrag (€)</th>
+                                <th>Aktion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nebenkostenBody">
+                            <!-- Dynamisch gefüllt -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="section">
+                    <h2>Mieter</h2>
+                    <table class="table" id="mieterTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Anteil (%)</th>
+                                <th>Aktion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mieterBody">
+                            <!-- Dynamisch gefüllt -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: Abrechnung -->
+            <div id="abrechnung" class="tab-content">
+                <div class="section">
+                    <h2>Abrechnungszeitraum</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="von">Von:</label>
+                            <input type="date" id="von" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bis">Bis:</label>
+                            <input type="date" id="bis" required>
+                        </div>
+                        <button class="btn-primary" id="calculateBtn">Berechnung durchführen</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Berechnungsergebnis</h2>
+                    <div id="calculationResult" class="calculation-result">
+                        <p class="info-text">Bitte geben Sie einen Abrechnungszeitraum ein und klicken Sie auf "Berechnung durchführen".</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Bericht -->
+            <div id="bericht" class="tab-content">
+                <div class="section">
+                    <h2>Abrechnungsbericht</h2>
+                    <div id="reportContent" class="report-content">
+                        <p class="info-text">Führen Sie zuerst eine Abrechnung durch.</p>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-primary" id="downloadPdfBtn">📄 PDF herunterladen</button>
+                        <button class="btn-secondary" id="printBtn">🖨️ Drucken</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal für neuen Mieter -->
+    <div id="mieterModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Neuer Mieter</h2>
+            <form id="mieterForm">
+                <div class="form-group">
+                    <label for="mieterName">Name:</label>
+                    <input type="text" id="mieterName" required>
+                </div>
+                <div class="form-group">
+                    <label for="mieterAnteil">Anteil (%):</label>
+                    <input type="number" id="mieterAnteil" min="0" max="100" step="0.01" required>
+                </div>
+                <button type="submit" class="btn-primary">Hinzufügen</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal für neue Nebenkosten -->
+    <div id="nebenkostenModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Neue Nebenkosten</h2>
+            <form id="nebenkostenForm">
+                <div class="form-group">
+                    <label for="kostenart">Kostenart:</label>
+                    <select id="kostenart" required>
+                        <option value="">-- Bitte wählen --</option>
+                        <option value="Nebenkosten pauschalisiert">Nebenkosten pauschalisiert</option>
+                        <option value="Heizung">Heizung</option>
+                        <option value="Wasser/Abwasser">Wasser/Abwasser</option>
+                        <option value="Müllabfuhr">Müllabfuhr</option>
+                        <option value="Straßenreinigung">Straßenreinigung</option>
+                        <option value="Beleuchtung">Beleuchtung</option>
+                        <option value="Hausmeister">Hausmeister</option>
+                        <option value="Versicherung">Versicherung</option>
+                        <option value="Instandhaltung">Instandhaltung</option>
+                        <option value="Sonstige">Sonstige</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="betrag">Betrag (€):</label>
+                    <input type="number" id="betrag" min="0" step="0.01" required>
+                </div>
+                <button type="submit" class="btn-primary">Hinzufügen</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
